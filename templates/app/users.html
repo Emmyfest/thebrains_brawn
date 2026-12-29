@@ -1,0 +1,13 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Users{% endblock %}{% block crumbs %}<li>Users</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Users', 'Accounts and their roles.') %}{% if current_user.can('users.manage') %}<a class="btn" href="{{ url_for('admin.new_user') }}">Invite user</a>{% endif %}{% endcall %}
+<form class="filters" method="get"><input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search name or email" aria-label="Search"><button class="btn">Search</button></form>
+<section class="card">
+{% if rows %}<div class="table"><table><thead><tr><th>Name</th><th>Roles</th><th>Last sign in</th><th>Status</th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{% if current_user.can('users.manage') %}<a href="{{ url_for('admin.edit_user', user_id=u.id) }}">{{ u.full_name }}</a>{% else %}{{ u.full_name }}{% endif %}<small>{{ u.email }}</small></td><td>{{ u.roles|map(attribute='name')|join(', ') }}</td><td>{{ u.last_login_at|when }}</td>
+<td>{% if not u.active %}{{ ui.badge('closed', 'Deactivated') }}{% elif not u.password_hash %}{{ ui.badge('new', 'Invited') }}{% else %}{{ ui.badge('sent', 'Active') }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{{ ui.pager('admin.users', page, pages, total) }}
+{% else %}{{ ui.empty('No users found', 'Try another search.') }}{% endif %}
+</section>
+{% endblock %}

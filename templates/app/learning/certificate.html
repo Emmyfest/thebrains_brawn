@@ -1,0 +1,8 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Certificate{% endblock %}{% block crumbs %}<li><a href="{{ url_for('learning.dashboard') }}">My learning</a></li><li>Certificate</li>{% endblock %}
+{% block content %}<p class="no-print"><button class="btn" type="button" data-print>Print or save as PDF</button></p>
+<div class="certificate"><div class="logo"><strong>The Brains <em>&amp;</em> Brawn</strong><small>Consultancy Limited · B&amp;B Academy</small></div>
+<h1>Certificate of Completion</h1><p>This certifies that</p><p class="name">{{ certificate.learner_name }}</p><p>has completed the course</p><p class="name">{{ certificate.course_title }}</p>
+<p>on {{ certificate.issued_at|when('%d %B %Y') }}</p>{{ qr|safe }}<small>Reference {{ certificate.reference }}<br>Verify at {{ url }}</small></div>
+{% endblock %}
+    

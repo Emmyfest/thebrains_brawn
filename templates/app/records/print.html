@@ -1,0 +1,13 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ row.title }}{% endblock %}
+{% block content %}
+<div class="actions no-print"><a class="btn ghost" href="{{ url_for('records.edit', key=reg.key, record_id=row.id) }}">Back</a><button class="btn" data-print type="button">Print</button></div>
+<section class="card doc">
+  <h1>{% if reg.key == 'invoice' %}{{ 'Receipt' if row.status == 'paid' else 'Invoice' }}{% else %}{{ reg.title }}{% endif %}</h1>
+  <p><strong>The Brains &amp; Brawn Consultancy Limited</strong><br>{{ row.title }}{% if row.reference %} · {{ row.reference }}{% endif %} · {{ row.created_at|when('%d %b %Y') }}</p>
+  <dl>{% for f in reg.fields if f.name != 'items' and row.data.get(f.name) %}<dt>{{ f.label }}</dt><dd class="message">{{ show(f, row.data.get(f.name)) }}</dd>{% endfor %}</dl>
+  {% if items %}<div class="table"><table><thead><tr><th>Description</th><th>Quantity</th><th>Unit price (₦)</th><th>Amount (₦)</th></tr></thead><tbody>
+  {% for d, q, p, t in items %}<tr><td>{{ d }}</td><td>{{ '{:,.10g}'.format(q) }}</td><td>{{ '{:,.2f}'.format(p) }}</td><td>{{ '{:,.2f}'.format(t) }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+  <dl class="totals">{% for name, value in computed.items() %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
+</section>
+{% endblock %}

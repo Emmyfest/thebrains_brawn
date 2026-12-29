@@ -1,0 +1,6 @@
+{% extends "site/base.html" %}
+{% block title %}Insights{% endblock %}
+{% block content %}
+<h1>Insights and case studies</h1>
+<section class="two">{% for r in rows %}<article class="card"><small>{{ r.data.kind }}</small><h2><a href="{{ url_for('pages.article', ident=r.id) }}">{{ r.title }}</a></h2><p>{{ r.data.summary }}</p></article>{% else %}<div class="card"><p>Nothing has been published yet. Please check back.</p></div>{% endfor %}</section>
+{% endblock %}

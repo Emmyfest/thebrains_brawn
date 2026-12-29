@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Brains &amp; Brawn</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+</head>
+<body class="site">
+  <header class="site-top"><a class="logo" href="{{ url_for('public.index') }}"><strong>The Brains <em>&amp;</em> Brawn</strong><small>Consultancy Limited</small></a>
+    <nav><a href="{{ url_for('public.index') }}">Home</a><a href="{{ url_for('pages.services') }}">Services</a><a href="{{ url_for('pages.insights') }}">Insights</a><a href="{{ url_for('learning.catalogue') }}">Academy</a><a href="{{ url_for('booking.book') }}">Book a consultation</a><a href="{{ url_for('learning.verify') }}">Verify certificate</a>
+    {% if current_user.is_authenticated %}<a href="{{ url_for('dashboard.home') }}">My account</a>{% else %}<a href="{{ url_for('auth.login') }}">Sign in</a>{% endif %}</nav></header>
+  <main>{% include "app/flash.html" %}{% block content %}{% endblock %}</main>
+  <footer class="site-foot">{% include "site/legal_links.html" %}</footer>
+  {% include "site/whatsapp.html" %}
+  <script src="{{ url_for('static', filename='js/site.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/consent.js') }}"></script>
+</body>
+</html>

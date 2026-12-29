@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Clients{% endblock %}{% block crumbs %}<li>Clients</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Clients and prospects', 'Your pipeline and follow-ups.') %}{% if current_user.can('crm.manage') %}<a class="btn" href="{{ url_for('crm.new') }}">Add record</a>{% endif %}{% endcall %}
+{{ ui.kpis(kpis) }}{{ ui.charts(charts) }}
+{% if due %}<section class="card" id="due"><h2>Follow-ups due</h2><ul class="feed">{% for c in due %}<li><a href="{{ url_for('crm.client', client_id=c.id) }}">{{ c.name }}</a><small>{{ c.follow_up.strftime('%d %b %Y') }} · {{ stages[c.stage] }}</small></li>{% endfor %}</ul></section>{% endif %}
+{{ ui.filters('Name, email or organisation', stages) }}
+<section class="card" id="list">{% if rows %}<div class="table"><table><thead><tr><th>Contact</th><th>Organisation</th><th>Interest</th><th>Manager</th><th>Stage</th></tr></thead><tbody>
+{% for c in rows %}<tr><td><a href="{{ url_for('crm.client', client_id=c.id) }}">{{ c.name }}</a><small>{{ c.email }}</small></td><td>{{ c.organisation.name if c.organisation else '–' }}</td><td>{{ c.service_interest or '–' }}</td><td>{{ c.manager.full_name if c.manager else '–' }}</td><td>{{ ui.badge(c.stage, stages[c.stage]) }}</td></tr>{% endfor %}
+</tbody></table></div>{{ ui.pager('crm.home', page, pages, total) }}{% else %}{{ ui.empty('No records yet', 'Add one, or use “Add to CRM” on an enquiry or booking.') }}{% endif %}</section>
+{% endblock %}
+{% block scripts %}{{ ui.chart_scripts(charts) }}{% endblock %}

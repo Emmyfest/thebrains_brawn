@@ -1,0 +1,10 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ lesson.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('academy.course', course_id=lesson.module.course_id) }}">{{ lesson.module.course.title }}</a></li><li>{{ lesson.title }}</li>{% endblock %}
+{% block content %}{% call ui.heading(lesson.title, lesson.module.title) %}{% endcall %}
+<section class="card narrow"><form method="post" enctype="multipart/form-data" class="stack">{{ ui.csrf() }}
+{{ ui.input('title', 'Title', lesson.title, max=200) }}{{ ui.input('position', 'Order', lesson.position, 'number') }}
+{{ ui.input('video_url', 'Video link (YouTube or Vimeo)', lesson.video_url, 'url', max=300) }}{{ ui.area('body', 'Lesson notes', lesson.body, 12) }}
+{{ ui.input('material', 'Add a file (PDF, Word, PowerPoint, Excel, image; 10 MB)', type='file') }}<button class="btn">Save lesson</button></form>
+<ul class="feed">{% for m in lesson.materials %}<li><a href="{{ url_for('learning.teacher_material', lesson_id=lesson.id, material_id=m.id) }}">{{ m.file.original_name }}</a><form method="post">{{ ui.csrf() }}<input type="hidden" name="material_id" value="{{ m.id }}"><button class="btn ghost small" name="action" value="remove_file">Remove</button></form></li>{% endfor %}</ul>
+<form method="post">{{ ui.csrf() }}<button class="btn ghost small" name="action" value="delete" data-confirm="Delete this lesson?">Delete lesson</button></form></section>
+{% endblock %}

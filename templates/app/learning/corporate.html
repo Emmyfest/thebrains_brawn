@@ -1,0 +1,7 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Team training{% endblock %}{% block crumbs %}<li>Team training</li>{% endblock %}
+{% block content %}{% call ui.heading('Team training', organisation.name if organisation else 'Your account is not linked to an organisation yet.') %}{% endcall %}
+<section class="card">{% if rows %}<div class="table"><table><thead><tr><th>Employee</th><th>Course</th><th>Status</th><th>Progress</th><th>Best quiz scores</th><th>Certificate</th></tr></thead><tbody>
+{% for e in rows %}<tr><td>{{ e.user.full_name }}</td><td>{{ e.course.title }}</td><td>{{ ui.badge(e.status) }}</td><td>{{ ui.bar(percent(e)) }}</td><td>{% for s in best(e) %}{{ s ~ '%' if s is not none else '–' }}{{ ', ' if not loop.last }}{% else %}–{% endfor %}</td><td>{% if e.certificate and not e.certificate.revoked_at %}<a href="{{ url_for('learning.certificate', reference=e.certificate.reference) }}">{{ e.certificate.reference }}</a>{% else %}–{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ ui.empty('No training records', 'Enrolments for your organisation appear here.') }}{% endif %}</section>
+{% endblock %}

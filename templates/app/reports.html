@@ -1,0 +1,8 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Reports{% endblock %}{% block crumbs %}<li>Reports</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Reports', title) %}<a class="btn ghost" href="{{ url_for('reports.reports', report=key, format='csv', **{'from': request.args.get('from', ''), 'to': request.args.get('to', '')}) }}">Download CSV</a><button class="btn ghost" type="button" data-print>Print</button>{% endcall %}
+<form class="filters no-print" method="get"><select name="report" aria-label="Report">{% for k, v in reports.items() %}<option value="{{ k }}" {{ 'selected' if k == key }}>{{ v[0] }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ request.args.get('from', '') }}" aria-label="From"><input type="date" name="to" value="{{ request.args.get('to', '') }}" aria-label="To"><button class="btn">Show</button></form>
+<section class="card">{% if rows %}<div class="table"><table><thead><tr>{% for h in headers %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for row in rows %}<tr>{% for v in row %}<td>{{ v }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div><small>{{ total }} row(s){{ ', first 500 shown; download the CSV for all' if total > 500 }}</small>{% else %}{{ ui.empty('No records', 'Nothing matches these dates.') }}{% endif %}</section>
+{% endblock %}

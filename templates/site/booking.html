@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Booking {{ row.reference }}{% endblock %}
+{% block content %}{% call ui.heading('Booking ' ~ row.reference, 'Keep this page address to view or cancel your booking.') %}{{ ui.badge(row.status) }}{% endcall %}
+<section class="card narrow">{% if request.args.get('new') %}<div class="alert">Thank you. We received your request and will confirm it shortly. Your reference is <strong>{{ row.reference }}</strong>.</div>{% endif %}
+<dl><dt>Service</dt><dd>{{ row.service.name }}</dd><dt>When</dt><dd>{{ row.starts_at|when('%A %d %B %Y, %H:%M') }} (Lagos)</dd><dt>Name</dt><dd>{{ row.name }}</dd></dl>
+{% if can_cancel %}<form method="post">{{ ui.csrf() }}<button class="btn ghost" data-confirm="Cancel this booking?">Cancel booking</button></form>
+{% elif row.status in ['pending','confirmed'] %}<small>Online cancellation closes {{ hours }} hours before the appointment. Please contact us.</small>{% endif %}</section>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ reg.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('records.hub') }}">Modules</a></li><li><a href="{{ url_for('records.listing', key=reg.key) }}">{{ reg.title }}</a></li><li>{{ row.title or 'New' }}</li>{% endblock %}
+{% block content %}
+{% call ui.heading(row.title or 'Add: ' ~ reg.title, (row.reference ~ ' · ' if row.reference else '') ~ reg.about) %}
+  {% if row.id %}{{ ui.badge(row.status) }}<a class="btn ghost" href="{{ url_for('records.printable', key=reg.key, record_id=row.id) }}">Print view</a>{% endif %}
+{% endcall %}
+{% if computed %}<section class="glance">{% for name, value in computed.items() %}<span class="stat-pill">{{ name }} <strong>{{ value }}</strong></span>{% endfor %}</section>{% endif %}
+<section class="card narrow wide">
+<form method="post" class="stack">{{ ui.csrf() }}
+  {% set all = allowed is none %}
+  <label>{{ reg.title_label }}<input name="title" value="{{ row.title }}" maxlength="200" required {{ 'disabled' if not all }}></label>
+  {% if reg.project %}<label>Project<select name="project" {{ 'disabled' if not all }}><option value="">Company-wide</option>{% for p in projects %}<option value="{{ p.id }}" {{ 'selected' if project and project.id == p.id }}>{{ p.name }}</option>{% endfor %}</select></label>{% endif %}
+  {% for f in reg.fields %}{% set value = row.data.get(f.name, '') %}{% set off = 'disabled' if not (all or f.name in allowed) else '' %}
+    {% if f.type == 'area' %}<label>{{ f.label }}<textarea name="{{ f.name }}" rows="4" {{ 'required' if f.required }} {{ off }}>{{ value }}</textarea></label>
+    {% elif f.type in ['select','user','ref'] %}<label>{{ f.label }}<select name="{{ f.name }}" {{ 'required' if f.required }} {{ off }}><option value="">Choose</option>{% for v, l in options[f.name] %}<option value="{{ v }}" {{ 'selected' if v == value|string }}>{{ l }}</option>{% endfor %}</select></label>
+    {% elif f.type == 'check' %}<label class="check"><input type="checkbox" name="{{ f.name }}" value="1" {{ 'checked' if value }} {{ off }}> {{ f.label }}</label>
+    {% else %}<label>{{ f.label }}<input name="{{ f.name }}" type="{{ 'date' if f.type == 'date' else 'email' if f.type == 'email' else 'text' }}" {% if f.type in ['number','money'] %}inputmode="decimal"{% endif %} value="{{ value }}" {{ 'required' if f.required }} {{ off }}></label>{% endif %}
+  {% endfor %}
+  {% if reg.key != 'responsibility' and (all or (reg.key == 'approval' and row.data.get('approver')|string == current_user.id|string)) %}
+  <label>Status<select name="status">{% for s in reg.statuses %}<option value="{{ s }}" {{ 'selected' if row.status == s }}>{{ s|replace('_', ' ')|capitalize }}</option>{% endfor %}</select></label>{% endif %}
+  {% if allowed != () %}<button class="btn">Save</button>{% else %}<small>You can view this record but not change it.</small>{% endif %}
+</form>
+{% if can_delete %}<form method="post" action="{{ url_for('records.delete', key=reg.key, record_id=row.id) }}">{{ ui.csrf() }}<button class="btn ghost small" data-confirm="Delete this record permanently?">Delete</button></form>{% endif %}
+</section>
+{% endblock %}

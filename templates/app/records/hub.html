@@ -1,0 +1,8 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Modules{% endblock %}{% block crumbs %}<li>Modules</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Modules', 'Planning, people, data protection, client service and governance.') %}{% endcall %}
+{% for key, label, items in groups %}<section id="{{ key }}"><h2>{{ label }}</h2><div class="tiles">
+  {% for r, count in items %}<a class="card module" href="{{ url_for('records.listing', key=r.key) }}"><h3>{{ r.title }}</h3><small>{{ r.about }}</small><strong>{{ count }}</strong></a>{% endfor %}
+</div></section>{% else %}<div class="card">{{ ui.empty('No modules for your role', 'Ask the Founder if you need access.') }}</div>{% endfor %}
+{% endblock %}

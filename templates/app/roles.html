@@ -1,0 +1,14 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Roles{% endblock %}{% block crumbs %}<li>Roles</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Roles and permissions', 'Changes apply immediately. The Founder always has full access.') %}{% endcall %}
+<section class="two">
+{% for r in roles if not r.is_superuser %}
+<form method="post" class="card stack">{{ ui.csrf() }}<input type="hidden" name="role_id" value="{{ r.id }}">
+  <h2>{{ r.name }}</h2>
+  <fieldset><legend class="sr">Permissions</legend>{% for p in permissions %}<label class="check"><input type="checkbox" name="permissions" value="{{ p.code }}" {{ 'checked' if p.code in r.codes }}> {{ p.label }}</label>{% endfor %}</fieldset>
+  <button class="btn small">Save role</button>
+</form>
+{% endfor %}
+</section>
+{% endblock %}

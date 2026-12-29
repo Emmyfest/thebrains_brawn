@@ -1,0 +1,6 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Departments{% endblock %}{% block crumbs %}<li><a href="{{ url_for('documents.home') }}">Documents</a></li><li>Departments</li>{% endblock %}
+{% block content %}{% call ui.heading('Departments and access', 'Choose which roles can open each space. Founders and document managers see all.') %}{% endcall %}
+<section class="card narrow">{% for d in departments + [none] %}<details><summary>{{ d.name if d else 'Add a department' }}</summary><form method="post" class="stack">{{ ui.csrf() }}{% if d %}<input type="hidden" name="id" value="{{ d.id }}">{% endif %}{{ ui.input('name', 'Name', d.name if d else '', required=True, max=160) }}
+<fieldset><legend>Roles with access</legend>{% for r in roles if not r.is_superuser %}<label class="check"><input type="checkbox" name="roles" value="{{ r.id }}" {{ 'checked' if d and r in d.roles }}> {{ r.name }}</label>{% endfor %}</fieldset><button class="btn small">Save</button></form></details>{% endfor %}</section>
+{% endblock %}

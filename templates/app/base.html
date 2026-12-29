@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Dashboard{% endblock %} | Brains &amp; Brawn</title>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+{% import "app/ui.html" as ui %}
+{% set is_staff = current_user.can('dashboard.view') %}
+{% set home_url = url_for('dashboard.home' if is_staff else 'learning.dashboard') %}
+{% set nav = [
+  ('', [('dashboard.home', 'Dashboard', is_staff, 'grid'), ('learning.dashboard', 'My learning', true, 'book'),
+        ('learning.corporate', 'Team training', current_user.can('corporate.view'), 'team'),
+        ('dashboard.notifications', 'Notifications', true, 'bell')]),
+  ('Operations', [('dashboard.enquiries', 'Enquiries', current_user.can('enquiries.view'), 'mail'),
+        ('bookings.home', 'Bookings', current_user.can('bookings.view'), 'calendar'),
+        ('projects.home', 'Projects', is_staff, 'briefcase'),
+        ('documents.home', 'Documents', current_user.can('documents.view') or current_user.can('documents.manage'), 'folder'),
+        ('crm.home', 'Clients', current_user.can('crm.view'), 'target'),
+        ('academy.home', 'Academy admin', current_user.can('courses.manage') or current_user.can('courses.teach'), 'cap'),
+        ('reports.reports', 'Reports', current_user.can('reports.view'), 'chart'),
+        ('insights.performance', 'Performance', current_user.can('reports.view'), 'pulse')]),
+  ('Workspace', [('records.hub', 'Modules', true, 'list')]),
+  ('Admin', [('admin.users', 'Users', current_user.can('users.view'), 'user'), ('admin.roles', 'Roles', current_user.can('roles.manage'), 'shield'),
+        ('admin.audit_log', 'Audit log', current_user.can('audit.view'), 'list'), ('reports.system_settings', 'Settings', current_user.can('settings.manage'), 'sliders'),
+        ('security.matrix', 'Permission matrix', current_user.can('roles.manage'), 'grid'),
+        ('security.privacy_tools', 'Personal data', current_user.can('compliance.manage'), 'shield'),
+        ('admin.system', 'System', current_user.can('system.view'), 'pulse')])] %}
+{% set quick = [('projects.new', 'New project', current_user.can('projects.manage'), 'briefcase'),
+  ('crm.new', 'New prospect', current_user.can('crm.manage'), 'target'),
+  ('academy.new_course', 'New course', current_user.can('courses.manage'), 'cap'),
+  ('documents.home', 'Upload document', current_user.can('documents.view'), 'folder'),
+  ('admin.new_user', 'Invite user', current_user.can('users.manage'), 'user')]|selectattr(2)|list %}
+<a class="skip" href="#content">Skip to content</a>
+<aside class="sidebar" id="sidebar">
+  <a class="logo" href="{{ home_url }}"><strong>The Brains <em>&amp;</em> Brawn</strong><small>Consultancy Limited</small></a>
+  <nav aria-label="Main">
+    {% for group, links in nav %}{% set shown = links|selectattr(2)|list %}
+    {% if shown %}{% if group %}<span>{{ group }}</span>{% endif %}{% for endpoint, label, _, symbol in shown %}
+    <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ ui.icon(symbol) }}{{ label }}</a>{% endfor %}{% endif %}
+    {% endfor %}
+  </nav>
+  <a class="feedback-link" href="{{ url_for('records.new', key='feedback') }}">{{ ui.icon('mail') }}Give feedback</a>
+  <a class="site-link" href="{{ url_for('public.index') }}">{{ ui.icon('globe') }}View public website</a>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <button class="icon-btn menu" id="menu" type="button" aria-label="Menu" aria-controls="sidebar" aria-expanded="false">{{ ui.icon('menu') }}</button>
+    <form class="search" role="search" action="{{ url_for('dashboard.search' if is_staff else 'learning.catalogue') }}">{{ ui.icon('search') }}<input type="search" name="q" value="{{ request.args.get('q', '') if request.endpoint == 'dashboard.search' else '' }}" placeholder="{{ 'Search people, clients, projects, bookings' if is_staff else 'Search courses' }}" aria-label="Search" maxlength="100"></form>
+    <span class="spacer"></span>
+    {% if quick %}<details class="quick"><summary class="btn">{{ ui.icon('plus') }}<span class="hide-phone">Add new</span></summary><ul>{% for endpoint, label, _, symbol in quick %}<li><a href="{{ url_for(endpoint) }}">{{ ui.icon(symbol) }}{{ label }}</a></li>{% endfor %}</ul></details>{% endif %}
+    <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark mode">{{ ui.icon('moon') }}</button>
+    {% set unread = unread_count() %}
+    <a class="icon-btn" href="{{ url_for('dashboard.notifications') }}" aria-label="Notifications, {{ unread }} unread">{{ ui.icon('bell') }}{% if unread %}<b>{{ unread }}</b>{% endif %}</a>
+    <a class="who" href="{{ url_for('dashboard.profile') }}" aria-label="My profile">{{ ui.face(current_user) }}
+      <span class="who-text">{{ current_user.full_name }}<small>{{ current_user.roles|map(attribute='name')|join(', ') }}</small></span></a>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="icon-btn" aria-label="Sign out" title="Sign out">{{ ui.icon('out') }}</button>
+    </form>
+  </header>
+  <main id="content">
+    {% if self.crumbs()|trim %}<ol class="crumbs" aria-label="Breadcrumb"><li><a href="{{ home_url }}">Home</a></li>{% block crumbs %}{% endblock %}</ol>{% endif %}
+    {% include "app/flash.html" %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

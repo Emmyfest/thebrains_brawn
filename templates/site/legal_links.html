@@ -1,0 +1,1 @@
+{% for endpoint, label in [('pages.services','Services'),('pages.insights','Insights'),('pages.policies','Policies'),('pages.privacy','Privacy'),('pages.cookies','Cookies'),('pages.data_request','Your data'),('pages.complaints','Complaints')] %}<a href="{{ url_for(endpoint) }}">{{ label }}</a>{% endfor %}

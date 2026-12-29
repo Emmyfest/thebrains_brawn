@@ -1,0 +1,15 @@
+{{ ui.input('title', 'Title', course.title if course else '', required=True, max=200) }}
+{{ ui.input('summary', 'Short summary', course.summary if course else '', max=300) }}
+{{ ui.area('description', 'Description', course.description if course else '') }}
+{{ ui.area('objectives', 'Learning objectives (one per line)', course.objectives if course else '') }}
+<div class="row">
+  <label>Category<select name="category_id"><option value="">None</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if course and course.category_id == c.id }}>{{ c.name }}</option>{% endfor %}</select></label>
+  {{ ui.input('duration_hours', 'Duration (hours)', course.duration_hours if course else 0, 'number', extra='min="0"') }}
+  {{ ui.input('capacity', 'Enrolment limit (0 = none)', course.capacity if course else 0, 'number', extra='min="0"') }}
+  {{ ui.select('access', 'Who can join', [('open','Anyone with an account'),('approval','Needs approval'),('internal','Internal staff only')], course.access if course else 'open') }}
+</div>
+{{ ui.input('thumbnail', 'Thumbnail image (PNG or JPG)', type='file', extra='accept=".png,.jpg,.jpeg"') }}
+{% if current_user.can('courses.manage') %}
+  {{ ui.select('status', 'Status', statuses.items()|list, course.status if course else 'draft') }}
+  <fieldset><legend>Instructors</legend>{% for t in teachers %}<label class="check"><input type="checkbox" name="instructors" value="{{ t.id }}" {{ 'checked' if course and t in course.instructors }}> {{ t.full_name }}</label>{% endfor %}</fieldset>
+{% elif course.status == 'draft' %}<label class="check"><input type="checkbox" name="status" value="review"> Send for review</label>{% endif %}

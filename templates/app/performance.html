@@ -1,0 +1,7 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Performance{% endblock %}{% block crumbs %}<li>Performance</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Company performance', 'Outcome measures calculated from your own records.') %}<a class="btn ghost" href="{{ url_for('records.listing', key='kpi') }}">KPI tracker</a><a class="btn ghost" href="{{ url_for('records.listing', key='objective') }}">Objectives</a>{% endcall %}
+<section class="kpis">{% for label, value, note in measures %}<div class="card kpi"><span>{{ label }}</span><strong {% if value == 'No data yet' %}class="none"{% endif %}>{{ value }}</strong><small>{{ note }}</small></div>{% endfor %}</section>
+<section class="card narrow"><h2>Most viewed public pages</h2>{% if pages %}<dl>{% for path, views in pages %}<dt>{{ path }}</dt><dd>{{ views }}</dd>{% endfor %}</dl>{% else %}{{ ui.empty('No visits counted yet', 'Pages are counted only for visitors who accept analytics.') }}{% endif %}</section>
+{% endblock %}

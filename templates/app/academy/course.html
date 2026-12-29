@@ -1,0 +1,37 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ course.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('academy.home') }}">Academy</a></li><li>{{ course.title }}</li>{% endblock %}
+{% block content %}
+{% call ui.heading(course.title, 'Manage content, assessments and learners.') %}{{ ui.badge(course.status, statuses[course.status]) }}<a class="btn ghost" href="{{ url_for('learning.detail', course_id=course.id) }}">View page</a>{% endcall %}
+<section class="two">
+<div class="card"><h2>Details</h2><form method="post" enctype="multipart/form-data" class="stack">{{ ui.csrf() }}{% include "app/academy/_course_fields.html" %}<button class="btn">Save course</button></form></div>
+<div class="col">
+  <div class="card" id="content"><h2>Modules and lessons</h2>
+    {% for m in course.modules %}<details open><summary>{{ m.position }}. {{ m.title }}</summary>
+      <ul class="feed">{% for l in m.lessons %}<li><a href="{{ url_for('academy.lesson', lesson_id=l.id) }}">{{ l.title }}</a><small>{{ 'Video · ' if l.video_url }}{{ l.materials|length }} file(s)</small></li>{% endfor %}</ul>
+      <form method="post" action="{{ url_for('academy.add_lesson', module_id=m.id) }}" class="row">{{ ui.csrf() }}{{ ui.input('title', 'New lesson title', required=True, max=200) }}<button class="btn small">Add lesson</button></form>
+      <form method="post" action="{{ url_for('academy.edit_module', module_id=m.id) }}" class="row">{{ ui.csrf() }}{{ ui.input('title', 'Module title', m.title, max=200) }}{{ ui.input('position', 'Order', m.position, 'number') }}<button class="btn ghost small">Save</button><button class="btn ghost small" name="action" value="delete" data-confirm="Delete this module and its lessons?">Delete</button></form>
+    </details>{% else %}{{ ui.empty('No modules yet', 'Add a module, then lessons inside it.') }}{% endfor %}
+    <form method="post" action="{{ url_for('academy.add_module', course_id=course.id) }}" class="row">{{ ui.csrf() }}{{ ui.input('title', 'New module title', required=True, max=200) }}<button class="btn">Add module</button></form>
+  </div>
+  <div class="card" id="quizzes"><h2>Quizzes</h2>
+    <ul class="feed">{% for q in course.quizzes %}<li><a href="{{ url_for('academy.quiz', quiz_id=q.id) }}">{{ q.title }}</a><small>{{ q.questions|length }} question(s) · pass {{ q.pass_mark }}%</small></li>{% endfor %}</ul>
+    <details><summary>Add a question to the bank</summary><form method="post" action="{{ url_for('academy.add_question', course_id=course.id) }}" class="stack">{{ ui.csrf() }}
+      {{ ui.select('kind', 'Type', [('mcq','Multiple choice'),('tf','True or false'),('short','Short answer')]) }}{{ ui.area('prompt', 'Question', rows=2, required=True) }}{{ ui.area('options', 'Options, one per line (multiple choice only)') }}{{ ui.input('answer', 'Correct answer (separate alternatives for short answers with |)', required=True, max=500) }}{{ ui.input('points', 'Points', 1, 'number') }}<button class="btn small">Add question</button></form></details>
+    <details><summary>New quiz</summary><form method="post" action="{{ url_for('academy.add_quiz', course_id=course.id) }}" class="stack">{{ ui.csrf() }}{{ ui.input('title', 'Title', required=True, max=200) }}<div class="row">{{ ui.input('pass_mark', 'Pass mark %', 70, 'number') }}{{ ui.input('attempts', 'Attempts', 3, 'number') }}{{ ui.input('minutes', 'Minutes (0 = untimed)', 0, 'number') }}</div><button class="btn small">Create quiz</button></form></details>
+  </div>
+  <div class="card" id="assignments"><h2>Assignments</h2>
+    <ul class="feed">{% for a in course.assignments %}<li>{{ a.title }}<small>{{ 'Due ' ~ a.due_date.strftime('%d %b %Y') if a.due_date else 'No due date' }} · {{ a.submissions|length }} submission(s)</small><form method="post" action="{{ url_for('academy.delete_assignment', assignment_id=a.id) }}">{{ ui.csrf() }}<button class="btn ghost small" data-confirm="Delete this assignment and its submissions?">Delete</button></form></li>{% endfor %}</ul>
+    <details><summary>New assignment</summary><form method="post" action="{{ url_for('academy.add_assignment', course_id=course.id) }}" class="stack">{{ ui.csrf() }}{{ ui.input('title', 'Title', required=True, max=200) }}{{ ui.area('instructions', 'Instructions') }}{{ ui.input('due_date', 'Due date', type='date') }}<button class="btn small">Add assignment</button></form></details>
+  </div>
+</div>
+</section>
+<section class="card" id="learners"><h2>Learners</h2>
+{% if course.enrolments %}<div class="table"><table><thead><tr><th>Learner</th><th>Status</th><th>Progress</th><th>Certificate</th><th></th></tr></thead><tbody>
+{% for e in course.enrolments %}<tr><td>{{ e.user.full_name }}<small>{{ e.user.email }}{{ " · " ~ e.cohort if e.cohort }}</small></td><td>{{ ui.badge(e.status) }}</td><td>{{ ui.bar(percent(e)) }}</td>
+<td>{% if e.certificate %}<a href="{{ url_for('learning.verify', reference=e.certificate.reference) }}">{{ e.certificate.reference }}</a>{% if e.certificate.revoked_at %} {{ ui.badge('cancelled', 'Revoked') }}{% endif %}{% else %}–{% endif %}</td>
+<td>{% if current_user.can('courses.manage') %}{% if e.certificate %}<form method="post" action="{{ url_for('academy.revoke', enrolment_id=e.id) }}">{{ ui.csrf() }}<button class="btn ghost small">{{ 'Restore' if e.certificate.revoked_at else 'Revoke' }}</button></form>{% elif e.status != 'completed' %}<form method="post" action="{{ url_for('academy.enrolment', enrolment_id=e.id) }}">{{ ui.csrf() }}{% if e.status != 'active' %}<button class="btn small" name="status" value="active">Approve</button>{% endif %}{% if e.status != 'withdrawn' %} <button class="btn ghost small" name="status" value="withdrawn">Remove</button>{% endif %}</form>{% endif %}{% endif %}{% if course.quizzes and e.status == 'active' %}<form method="post" action="{{ url_for('academy.grant_resit', enrolment_id=e.id) }}">{{ ui.csrf() }}<button class="btn ghost small">{{ 'Allow resit (requested)' if e.resit_requested else 'Extra attempt' }}</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ ui.empty('No learners yet', 'They appear here after enrolling.') }}{% endif %}
+{% if current_user.can('courses.manage') and organisations %}<form method="post" action="{{ url_for('academy.enrol_group', course_id=course.id) }}" class="row">{{ ui.csrf() }}<label>Corporate group<select name="organisation_id">{% for o in organisations %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}</select></label><button class="btn ghost">Enrol their people</button></form>{% endif %}
+{% if current_user.can('courses.manage') %}<details><summary>Enrol a list of people</summary><form method="post" action="{{ url_for('academy.enrol_list', course_id=course.id) }}" class="stack">{{ ui.csrf() }}{{ ui.input('cohort', 'Cohort name (optional)', max=80) }}{{ ui.area('emails', 'Email addresses, one per line. Each person needs an account.', required=True) }}<button class="btn small">Enrol</button></form></details>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,4 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Bulk enrolment{% endblock %}{% block crumbs %}<li><a href="{{ url_for('academy.course', course_id=course.id) }}">{{ course.title }}</a></li><li>Bulk enrolment</li>{% endblock %}
+{% block content %}{% call ui.heading('Bulk enrolment result', added ~ ' added, ' ~ problems|length ~ ' not added') %}<a class="btn" href="{{ url_for('academy.course', course_id=course.id) }}">Back to course</a>{% endcall %}
+<section class="card">{% if problems %}<div class="table"><table><thead><tr><th>Row</th><th>Email</th><th>Why not added</th></tr></thead><tbody>{% for n, email, why in problems %}<tr><td>{{ n }}</td><td>{{ email }}</td><td>{{ why }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<p>Every row was added.</p>{% endif %}</section>{% endblock %}

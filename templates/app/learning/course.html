@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ row.course.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('learning.dashboard') }}">My learning</a></li><li>{{ row.course.title }}</li>{% endblock %}
+{% block content %}{% call ui.heading(row.course.title, row.course.summary) %}{{ ui.badge(row.status) }}{% endcall %}
+<section class="card">{{ ui.bar(percent) }}
+{% if row.certificate %}{% if not row.certificate.revoked_at %}<p><a class="btn" href="{{ url_for('learning.certificate', reference=row.certificate.reference) }}">View your certificate</a></p>{% endif %}
+{% elif outstanding %}<p><strong>To earn the certificate:</strong></p><ul class="feed">{% for item in outstanding %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}</section>
+<section class="two">
+<div class="card"><h2>Lessons</h2>{% for m in row.course.modules %}<details open><summary>{{ m.title }}</summary><ul class="feed">{% for l in m.lessons %}<li><a href="{{ url_for('learning.lesson', enrolment_id=row.id, lesson_id=l.id) }}">{{ l.title }}</a> {% if l.id in done %}{{ ui.badge('done') }}{% endif %}</li>{% endfor %}</ul></details>{% endfor %}</div>
+<div class="col"><div class="card"><h2>Quizzes</h2><ul class="feed">{% for q in row.course.quizzes if q.questions %}<li><a href="{{ url_for('learning.quiz', enrolment_id=row.id, quiz_id=q.id) }}">{{ q.title }}</a><small>Best: {{ best[q.id] ~ '%' if best[q.id] is not none else 'not yet' }} · {{ used[q.id] }} of {{ q.attempts_allowed + row.extra_attempts }} attempts used</small></li>{% else %}<li><small>No quizzes.</small></li>{% endfor %}</ul>{% if row.status == 'active' and row.course.quizzes %}{% if row.resit_requested %}<small>Resit requested. Waiting for your facilitator.</small>{% else %}<form method="post" action="{{ url_for('learning.request_resit', enrolment_id=row.id) }}">{{ ui.csrf() }}<button class="btn ghost small">Request a resit</button></form>{% endif %}{% endif %}</div>
+<div class="card"><h2>Assignments</h2><ul class="feed">{% for a in row.course.assignments %}<li><a href="{{ url_for('learning.assignment', enrolment_id=row.id, assignment_id=a.id) }}">{{ a.title }}</a><small>{% set s = submitted.get(a.id) %}{{ 'Not submitted' if not s else ('Graded: ' ~ s.score ~ '%' if s.score is not none else 'Awaiting grade') }}</small></li>{% else %}<li><small>No assignments.</small></li>{% endfor %}</ul></div></div>
+</section>
+{% endblock %}

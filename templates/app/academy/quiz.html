@@ -1,0 +1,10 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ quiz.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('academy.course', course_id=quiz.course_id) }}">{{ quiz.course.title }}</a></li><li>{{ quiz.title }}</li>{% endblock %}
+{% block content %}{% call ui.heading(quiz.title, 'Settings and questions.') %}{% endcall %}
+<section class="card narrow"><form method="post" class="stack">{{ ui.csrf() }}
+{{ ui.input('title', 'Title', quiz.title, max=200) }}<div class="row">{{ ui.input('pass_mark', 'Pass mark %', quiz.pass_mark, 'number') }}{{ ui.input('attempts', 'Attempts', quiz.attempts_allowed, 'number') }}{{ ui.input('minutes', 'Minutes (0 = untimed)', quiz.minutes, 'number') }}</div>
+<label class="check"><input type="checkbox" name="show_answers" value="1" {{ 'checked' if quiz.show_answers }}> Show correct answers after the learner passes or uses every attempt</label>
+<fieldset><legend>Questions from the bank</legend>{% for q in bank %}<label class="check"><input type="checkbox" name="questions" value="{{ q.id }}" {{ 'checked' if q in quiz.questions }} {{ 'disabled' if quiz.attempts }}> {{ q.prompt }} <small>{{ q.kind }} · {{ q.points }} pt · answer: {{ q.answer }}</small></label>{% else %}<small>Add questions on the course page first.</small>{% endfor %}</fieldset>
+<button class="btn">Save quiz</button></form>
+<form method="post">{{ ui.csrf() }}<button class="btn ghost small" name="action" value="delete" data-confirm="Delete this quiz and all attempts?">Delete quiz</button></form></section>
+{% endblock %}

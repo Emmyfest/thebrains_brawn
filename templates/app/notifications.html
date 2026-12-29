@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Notifications{% endblock %}{% block crumbs %}<li>Notifications</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Notifications', 'Your latest 100 updates.') %}<form method="post" action="{{ url_for('dashboard.notifications_read') }}">{{ ui.csrf() }}<button class="btn ghost">Mark all as read</button></form>{% endcall %}
+<section class="card">
+{% if rows %}<ul class="feed">{% for n in rows %}<li class="{{ 'unread' if not n.read_at }}">
+  {% if n.link %}<a href="{{ n.link }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}<small>{{ n.body }} · {{ n.created_at|when }}</small>
+  {% if not n.read_at %}<form method="post" action="{{ url_for('dashboard.notifications_read') }}">{{ ui.csrf() }}<input type="hidden" name="id" value="{{ n.id }}"><button class="btn ghost small">Mark read</button></form>{% endif %}
+</li>{% endfor %}</ul>
+{% else %}{{ ui.empty('No notifications', 'You are up to date.') }}{% endif %}
+</section>
+{% endblock %}

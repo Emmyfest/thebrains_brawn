@@ -1,0 +1,8 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Search{% endblock %}{% block crumbs %}<li>Search</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Search', 'Results for “' ~ term ~ '”' if term else 'Find people, clients, projects, bookings, courses and documents.') %}{% endcall %}
+{% if groups %}<div class="two">{% for g in groups %}<div class="card"><h2>{{ g.title }}</h2><ul class="people">{% for title, detail, link in g.rows %}<li><span class="tone teal">{{ ui.icon(g.icon) }}</span><span class="who-is"><a href="{{ link }}">{{ title }}</a><small>{{ detail }}</small></span></li>{% endfor %}</ul></div>{% endfor %}</div>
+{% elif term|length >= 2 %}<div class="card">{{ ui.empty('No matches', 'Try a different name, email or title.') }}</div>
+{% else %}<div class="card">{{ ui.empty('Type at least two characters', 'Use the search box at the top of the page.') }}</div>{% endif %}
+{% endblock %}

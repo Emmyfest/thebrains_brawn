@@ -1,0 +1,19 @@
+{% extends "site/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ service.name }}{% endblock %}
+{% block content %}{% call ui.heading(service.name, service.description) %}{% endcall %}
+<section class="card narrow"><h2>1. Pick a date</h2>
+<form method="get" class="row">{{ ui.input('date', 'Date', day, 'date', extra='min="%s" max="%s" data-autosubmit'|format(today, latest)) }}<button class="btn ghost">Show times</button></form></section>
+{% if day %}<section class="card narrow">{% if slots %}
+<form method="post" class="stack">{{ ui.csrf() }}<input type="hidden" name="date" value="{{ day }}">
+<h2>2. Pick a time on {{ day.strftime('%A %d %B') }} (Lagos time)</h2>
+<div class="slots">{% for s in slots %}<label><input type="radio" name="start" value="{{ s.strftime('%Y-%m-%dT%H:%M') }}" required> {{ s.strftime('%H:%M') }}</label>{% endfor %}</div>
+<h2>3. Your details</h2>
+{{ ui.input('name', 'Full name', request.form.get('name', ''), required=True, max=200) }}
+{{ ui.input('email', 'Email', request.form.get('email', ''), 'email', required=True, max=254) }}
+{{ ui.input('phone', 'Phone (optional)', request.form.get('phone', ''), 'tel', max=50) }}
+{{ ui.area('message', 'What would you like to discuss?', request.form.get('message', ''), required=True) }}
+<div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<small>We use these details only to arrange and hold your appointment.</small>
+<button class="btn">Request appointment</button></form>
+{% else %}{{ ui.empty('No times available', 'Please choose another date.') }}{% endif %}</section>{% endif %}
+{% endblock %}

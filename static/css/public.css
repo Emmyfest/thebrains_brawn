@@ -1,0 +1,15 @@
+/* Cookie choice, WhatsApp button and public text pages. */
+.consent{position:fixed;left:16px;right:16px;bottom:16px;max-width:620px;margin:0 auto;z-index:60;background:#fff;color:#1a2a44;border:1px solid #e5ebf2;border-radius:16px;box-shadow:0 12px 40px -12px rgba(21,34,56,.35);padding:14px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:14px/1.5 Manrope,system-ui,sans-serif}
+.consent p{flex:1 1 240px;margin:0}.consent a{color:#067568;text-decoration:underline}
+.consent button{border:1px solid #067568;background:#fff;color:#067568;border-radius:999px;padding:8px 16px;font:700 13px Manrope,system-ui,sans-serif;cursor:pointer}
+.consent button[data-choice=yes]{background:#067568;color:#fff}
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:50;width:54px;height:54px;border-radius:50%;background:#1faf54;display:grid;place-items:center;box-shadow:0 8px 24px -6px rgba(0,0,0,.35)}
+.wa-float svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.8}
+.consent~.wa-float,body:has(.consent) .wa-float{display:none}
+.site main{padding-left:16px;padding-right:16px;padding-bottom:40px}
+.site main>h1{margin-bottom:8px}.site main>section{margin-top:20px}.site .lead{font-size:16px;max-width:640px}
+.hp{position:absolute!important;left:-9999px}
+.bullets{margin:0 0 14px 18px}.bullets li{margin-bottom:4px}
+.prose h2{margin:22px 0 6px}
+.site-foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;padding:22px 16px 90px;font-size:13px}
+.legal-links{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}.legal-links a{color:inherit}

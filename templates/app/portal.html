@@ -1,0 +1,20 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}My account{% endblock %}
+{% block content %}
+<div class="hero with-portrait">
+  <div class="hero-photo" style="background-image:url('{{ url_for('static', filename='img/slide-3.jpg') }}')"></div>
+  {{ ui.portrait(current_user) }}
+  <div class="hero-text">
+    <h1>Welcome, {{ current_user.full_name.split()[0] }}</h1>
+    <p>Your courses, bookings and account in one place.</p>
+  </div>
+</div>
+<section class="kpis lift">
+  {% set links = [('My learning', 'Courses, progress and certificates', 'learning.dashboard', 'book', 'teal'),
+    ('Browse the Academy', 'See the courses on offer', 'learning.catalogue', 'cap', 'blue'),
+    ('Book a consultation', 'Pick a service and a time', 'booking.book', 'calendar', 'orange'),
+    ('Edit profile', 'Your details and password', 'dashboard.profile', 'user', 'violet')] %}
+  {% if current_user.can('corporate.view') %}{% set links = links + [('Team training', 'Your organisation’s learners', 'learning.corporate', 'team', 'rose')] %}{% endif %}
+  {% for label, text, endpoint, symbol, tone in links %}<a class="card kpi stat" href="{{ url_for(endpoint) }}"><div class="tone {{ tone }}">{{ ui.icon(symbol) }}</div><div class="go">{{ ui.icon('arrow') }}</div><h3>{{ label }}</h3><span>{{ text }}</span></a>{% endfor %}
+</section>
+{% endblock %}

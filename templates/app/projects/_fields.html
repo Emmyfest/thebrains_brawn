@@ -1,0 +1,9 @@
+{{ ui.input('name', 'Name', project.name if project else '', required=True, max=200) }}
+<div class="row">
+<label>Client organisation<select name="organisation_id"><option value="">Internal</option>{% for o in organisations %}<option value="{{ o.id }}" {{ 'selected' if project and project.organisation_id == o.id }}>{{ o.name }}</option>{% endfor %}</select></label>
+<label>Project manager<select name="manager_id"><option value="">Not set</option>{% for u in people %}<option value="{{ u.id }}" {{ 'selected' if project and project.manager_id == u.id }}>{{ u.full_name }}</option>{% endfor %}</select></label>
+{{ ui.select('status', 'Status', statuses.items()|list, project.status if project else 'planning') }}
+</div>
+<div class="row">{{ ui.input('start_date', 'Start', project.start_date if project else '', 'date') }}{{ ui.input('due_date', 'Deadline', project.due_date if project else '', 'date') }}</div>
+{{ ui.area('objectives', 'Objectives', project.objectives if project else '') }}{{ ui.area('scope', 'Scope', project.scope if project else '') }}
+<fieldset><legend>Team</legend>{% for u in people %}<label class="check"><input type="checkbox" name="members" value="{{ u.id }}" {{ 'checked' if project and u in project.members }}> {{ u.full_name }}</label>{% endfor %}</fieldset>

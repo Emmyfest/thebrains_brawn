@@ -1,0 +1,9 @@
+{% extends "site/base.html" %}
+{% block title %}Policies{% endblock %}
+{% block content %}
+<article class="card narrow wide prose"><h1>Service policies</h1><p class="alert warn">Draft wording, awaiting management and legal approval.</p>
+<h2>Cancelling or moving an appointment</h2><p>Use the link in your booking message up to {{ cancel_hours }} hours before the appointment. After that, please contact us.</p>
+<h2>Refunds and exceptions</h2><p>No payment is taken on this website. Refund and exception requests are reviewed one by one; send yours through the <a href="{{ url_for('pages.complaints') }}">complaints and support form</a>.</p>
+<h2>Complaints</h2><p>Every complaint gets a reference number and a named person to handle it.</p>
+<h2>Response times</h2><p>We aim to reply to urgent matters within {{ sla.High }} day, normal matters within {{ sla.Medium }} days and minor matters within {{ sla.Low }} days.</p></article>
+{% endblock %}

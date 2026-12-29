@@ -1,0 +1,18 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}User{% endblock %}{% block crumbs %}<li><a href="{{ url_for('admin.users') }}">Users</a></li><li>{{ account.full_name if account else 'Invite' }}</li>{% endblock %}
+{% block content %}
+{% call ui.heading(account.full_name if account else 'Invite user', account.email if account else 'They choose their own password from a one-time link.') %}{% endcall %}
+{% if link %}<div class="alert warn" role="alert"><strong>Email was not sent.</strong> Give this one-time link to {{ account.full_name }} privately. It expires in 72 hours.<input class="copy" readonly value="{{ link }}" aria-label="Setup link"></div>{% endif %}
+<section class="card narrow">
+<form method="post" class="stack" action="{{ url_for('admin.edit_user', user_id=account.id) if account else url_for('admin.new_user') }}">{{ ui.csrf() }}
+  <label>Full name<input name="full_name" required maxlength="160" value="{{ account.full_name if account else request.form.get('full_name', '') }}"></label>
+  {% if not account %}<label>Email<input type="email" name="email" required maxlength="254" value="{{ request.form.get('email', '') }}"></label>{% endif %}
+  <fieldset><legend>Roles</legend>{% for r in roles %}<label class="check"><input type="checkbox" name="roles" value="{{ r.id }}" {{ 'checked' if account and r in account.roles }} {{ 'disabled' if not can_grant(current_user, r) }}> {{ r.name }}</label>{% endfor %}</fieldset>
+  <label>Organisation (for corporate learners and representatives)<select name="organisation_id"><option value="">None</option>{% for o in organisations %}<option value="{{ o.id }}" {{ 'selected' if account and account.organisation_id == o.id }}>{{ o.name }}</option>{% endfor %}</select></label>
+  {% if account %}<label class="check"><input type="checkbox" name="active" value="1" {{ 'checked' if account.active }}> Account is active</label>{% endif %}
+  <button class="btn">{{ 'Save user' if account else 'Create account' }}</button>
+</form>
+{% if account %}<form method="post" action="{{ url_for('admin.edit_user', user_id=account.id) }}">{{ ui.csrf() }}<input type="hidden" name="action" value="link"><button class="btn ghost">Send a new password link</button></form>
+{% if account.id != current_user.id %}<form method="post" action="{{ url_for('security.offboard', user_id=account.id) }}">{{ ui.csrf() }}<button class="btn ghost" data-confirm="Close this account, remove all roles and sign the person out everywhere?">Offboard (leaver)</button></form>{% endif %}{% endif %}
+</section>
+{% endblock %}

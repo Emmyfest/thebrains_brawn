@@ -1,0 +1,7 @@
+{% extends "site/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Verify a certificate{% endblock %}
+{% block content %}{% call ui.heading('Verify a certificate', 'Enter the reference printed on the certificate.') %}{% endcall %}
+<form class="filters" method="get" action="{{ url_for('learning.verify') }}"><input name="reference" value="{{ reference }}" placeholder="BB-2026-XXXXXXXX" aria-label="Certificate reference" maxlength="30"><button class="btn">Check</button></form>
+{% if reference %}<section class="card narrow">{% if certificate and not certificate.revoked_at %}<div class="alert">This certificate is valid.</div><dl><dt>Name</dt><dd>{{ certificate.learner_name }}</dd><dt>Course</dt><dd>{{ certificate.course_title }}</dd><dt>Issued</dt><dd>{{ certificate.issued_at|when('%d %B %Y') }}</dd></dl>
+{% elif certificate %}<div class="alert error">This certificate has been revoked.</div>{% else %}<div class="alert error">No certificate has that reference.</div>{% endif %}</section>{% endif %}
+{% endblock %}

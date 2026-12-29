@@ -1,0 +1,11 @@
+{% extends "site/base.html" %}
+{% block title %}Needs assessment{% endblock %}
+{% block content %}
+<section class="card narrow wide"><h1>Tell us about your situation</h1><p>A few questions so our first conversation is useful.</p><form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+<label>Your name<input name="name" required maxlength="160" autocomplete="name"></label><label>Email<input type="email" name="email" required maxlength="254" autocomplete="email"></label><label>Organisation<input name="organisation" maxlength="200"></label><label>Phone (optional)<input name="phone" maxlength="50"></label>
+<label>You are<select name="segment">{% for k in segments %}<option>{{ k }}</option>{% endfor %}</select></label><label>Sector<input name="sector" maxlength="120" placeholder="For example health, education, energy"></label>
+<label>People in the organisation<select name="size">{% for k in sizes %}<option>{{ k }}</option>{% endfor %}</select></label><label>Main concern<select name="concern">{% for k in concerns %}<option>{{ k }}</option>{% endfor %}</select></label>
+<label>When do you need help?<select name="urgency">{% for k in urgency %}<option>{{ k }}</option>{% endfor %}</select></label><label>Is there a budget?<select name="budget">{% for k in budgets %}<option>{{ k }}</option>{% endfor %}</select></label>
+<label>Describe the problem<textarea name="problem" rows="5" required maxlength="2000"></textarea></label><button class="btn">Send</button></form></section>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Work breakdown{% endblock %}{% block crumbs %}<li><a href="{{ url_for('projects.home') }}">Projects</a></li><li><a href="{{ url_for('projects.detail', project_id=project.id) }}">{{ project.name }}</a></li><li>Schedule</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Work breakdown and schedule', project.name ~ ' · calendar days, finish-to-start dependencies') %}
+  {% if lead and rows %}<form method="post">{{ ui.csrf() }}<button class="btn ghost" name="action" value="baseline" data-confirm="Save the current dates as the baseline?">Set baseline</button></form>{% endif %}
+{% endcall %}
+{% if rows %}
+<section class="glance">
+  <span class="stat-pill">Finish <strong>{{ totals.finish.strftime('%d %b %Y') }}</strong></span>
+  <span class="stat-pill">Length <strong>{{ totals.days }} days</strong></span>
+  {% if totals.budget %}<span class="stat-pill">Budget <strong>₦{{ '{:,.0f}'.format(totals.budget) }}</strong></span>
+  <span class="stat-pill">Planned value <strong>₦{{ '{:,.0f}'.format(totals.planned) }}</strong></span>
+  <span class="stat-pill">Earned value <strong>₦{{ '{:,.0f}'.format(totals.earned) }}</strong></span>
+  <span class="stat-pill">Actual cost <strong>₦{{ '{:,.0f}'.format(totals.actual) }}</strong></span>
+  <span class="stat-pill">CPI <strong>{{ '%.2f'|format(totals.cpi) if totals.cpi is not none else '–' }}</strong></span>
+  <span class="stat-pill">SPI <strong>{{ '%.2f'|format(totals.spi) if totals.spi is not none else '–' }}</strong></span>{% endif %}
+</section>
+<section class="card"><div class="table"><table class="wbs"><thead><tr><th>Code</th><th>Work item</th><th>Owner</th><th>Start</th><th>Finish</th><th>Days</th><th>After</th><th>Float</th><th>Done</th><th class="gantt-col">Timeline</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr class="{{ 'summary' if r.summary }}">
+  <td>{{ r.code }}</td><td class="depth{{ r.code.count('.') }}">{{ r.title }}{% if r.data.deliverable %}<small>{{ r.data.deliverable }}</small>{% endif %}</td>
+  <td>{{ r.owner.full_name if r.owner else '–' }}</td><td>{{ r.start.strftime('%d %b') }}</td>
+  <td>{{ r.finish.strftime('%d %b') }}{% if r.slip %}<small class="{{ 'late' if r.slip > 0 }}">{{ '%+d'|format(r.slip) }} d vs baseline</small>{% endif %}{% if r.late %}<small class="late">Overdue</small>{% endif %}</td>
+  <td>{{ r.duration }}</td><td>{{ r.after|join(', ') }}</td><td>{% if r.critical %}<span class="badge failed">Critical</span>{% else %}{{ r.float }} d{% endif %}</td><td>{{ r.progress }}%</td>
+  <td class="gantt-col"><div class="gantt"><i class="{{ 'critical' if r.critical }}" style="left:{{ r.offset }}%;width:{{ r.width }}%"><b style="width:{{ r.progress }}%"></b></i></div></td>
+  <td>{% if lead %}<a class="btn ghost small" href="{{ url_for('projects.wbs', project_id=project.id, edit=r.id) }}#item">Edit</a>{% elif r.owner and r.owner.id == current_user.id and not r.summary %}<form method="post" class="actions">{{ ui.csrf() }}<input type="hidden" name="id" value="{{ r.id }}"><input name="progress" value="{{ r.progress }}" inputmode="numeric" class="tiny" aria-label="Percent done"><button class="btn ghost small" name="action" value="progress">Update</button></form>{% endif %}</td>
+</tr>{% endfor %}</tbody></table></div></section>
+{% else %}<section class="card">{{ ui.empty('No work items yet', 'Start with code 1 for a phase, then 1.1, 1.2 for the work inside it.') }}</section>{% endif %}
+{% if lead %}{% set e = editing %}{% set d = e.data if e else {} %}
+<section class="card narrow wide" id="item"><h2>{{ 'Edit ' ~ e.code if e else 'Add a work item' }}</h2>
+<form method="post" class="stack">{{ ui.csrf() }}{% if e %}<input type="hidden" name="id" value="{{ e.id }}">{% endif %}
+  <div class="row">{{ ui.input('code', 'Code', e.code if e else '', required=True, max=20) }}{{ ui.input('title', 'Title', e.title if e else '', required=True, max=200) }}</div>
+  <div class="row">{{ ui.input('duration', 'Duration (days; 0 = milestone)', d.get('duration', 1), 'number') }}{{ ui.input('after', 'Starts after (codes, e.g. 1.1, 1.2)', (d.get('after') or [])|join(', ')) }}{{ ui.input('earliest', 'Not before', d.get('earliest', ''), 'date') }}</div>
+  <div class="row"><label>Action owner<select name="owner"><option value="">Unassigned</option>{% for u in people %}<option value="{{ u.id }}" {{ 'selected' if e and e.owner and e.owner.id == u.id }}>{{ u.full_name }}</option>{% endfor %}</select></label>
+  {{ ui.input('progress', 'Percent done', d.get('progress', 0), 'number') }}{{ ui.input('budget', 'Budget (₦)', d.get('budget', 0), 'number') }}{{ ui.input('actual', 'Actual cost (₦)', d.get('actual', 0), 'number') }}</div>
+  {{ ui.area('deliverable', 'Deliverable', d.get('deliverable'), 2) }}{{ ui.area('outcome', 'Expected outcome', d.get('outcome'), 2) }}
+  <div class="row">{{ ui.area('impact_success', 'Measurable impact if it succeeds', d.get('impact_success'), 2) }}{{ ui.area('impact_failure', 'Measurable impact if it fails', d.get('impact_failure'), 2) }}</div>
+  <button class="btn" name="action" value="save">Save</button>
+</form>
+{% if e %}<form method="post">{{ ui.csrf() }}<input type="hidden" name="id" value="{{ e.id }}"><button class="btn ghost small" name="action" value="delete" data-confirm="Delete this item and everything under it?">Delete item</button></form>{% endif %}
+</section>{% endif %}
+{% endblock %}

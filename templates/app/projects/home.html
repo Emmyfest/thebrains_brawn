@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Projects{% endblock %}{% block crumbs %}<li>Projects</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Projects', 'Work in progress, deadlines and your tasks.') %}{% if current_user.can('projects.manage') %}<a class="btn" href="{{ url_for('projects.new') }}">New project</a>{% endif %}{% endcall %}
+{{ ui.kpis(kpis) }}{{ ui.charts(charts) }}
+<section class="card" id="mine"><h2>My tasks</h2>{% if mine %}<ul class="feed">{% for t in mine %}<li><a href="{{ url_for('projects.task', task_id=t.id) }}">{{ t.title }}</a> {{ ui.badge(t.priority) }} {% if t.due_date and t.due_date < now %}{{ ui.badge('failed', 'Overdue') }}{% endif %}<small>{{ t.project.name }}{{ ' · due ' ~ t.due_date.strftime('%d %b %Y') if t.due_date }}</small></li>{% endfor %}</ul>{% else %}{{ ui.empty('No open tasks', 'Tasks assigned to you appear here.') }}{% endif %}</section>
+{{ ui.filters('Search projects', statuses) }}
+<section class="card" id="projects">{% if rows %}<div class="table"><table><thead><tr><th>Project</th><th>Manager</th><th>Deadline</th><th>Progress</th><th>Status</th></tr></thead><tbody>
+{% for p in rows %}<tr><td><a href="{{ url_for('projects.detail', project_id=p.id) }}">{{ p.name }}</a><small>{{ p.organisation.name if p.organisation else 'Internal' }}</small></td><td>{{ p.manager.full_name if p.manager else '–' }}</td><td>{{ p.due_date.strftime('%d %b %Y') if p.due_date else '–' }}</td><td>{{ ui.bar(p.progress) }}</td><td>{{ ui.badge(p.status, statuses[p.status]) }}{% if p.closure_requested %} {{ ui.badge('pending', 'Approval') }}{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}{{ ui.empty('No projects', 'Projects you can see appear here.') }}{% endif %}</section>
+{% endblock %}
+{% block scripts %}{{ ui.chart_scripts(charts) }}{% endblock %}

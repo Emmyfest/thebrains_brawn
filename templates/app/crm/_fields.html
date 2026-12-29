@@ -1,0 +1,6 @@
+<div class="row">{{ ui.input('name', 'Contact person', client.name if client else '', required=True, max=200) }}{{ ui.input('organisation', 'Organisation', client.organisation.name if client and client.organisation else '', max=200) }}</div>
+<div class="row">{{ ui.input('email', 'Email', client.email if client else '', 'email', max=254) }}{{ ui.input('phone', 'Phone', client.phone if client else '', max=50) }}</div>
+<div class="row"><label>Lead source<select name="source">{% for s in sources %}<option {{ 'selected' if client and client.source == s }}>{{ s }}</option>{% endfor %}</select></label>{{ ui.input('service_interest', 'Service of interest', client.service_interest if client else '', max=200) }}</div>
+<div class="row">{{ ui.select('stage', 'Stage', stages.items()|list, client.stage if client else 'new') }}
+<label>Relationship manager<select name="manager_id"><option value="">Not set</option>{% for u in people %}<option value="{{ u.id }}" {{ 'selected' if client and client.manager_id == u.id }}>{{ u.full_name }}</option>{% endfor %}</select></label>{{ ui.input('follow_up', 'Follow up on', client.follow_up if client else '', 'date') }}</div>
+{{ ui.area('notes', 'Notes', client.notes if client else '') }}

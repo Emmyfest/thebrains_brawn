@@ -1,0 +1,18 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Enquiry{% endblock %}{% block crumbs %}<li><a href="{{ url_for('dashboard.enquiries') }}">Enquiries</a></li><li>#{{ row.id }}</li>{% endblock %}
+{% block content %}
+{% call ui.heading(row.name, ('ENQ-%05d'|format(row.id)) ~ ' · ' ~ row.area ~ ' · ' ~ (row.created_at|when)) %}{{ ui.badge(row.status) }}{% endcall %}
+<section class="two">
+  <div class="card"><h2>Message</h2><p class="message">{{ row.message }}</p></div>
+  <div class="card"><h2>Contact</h2>
+    <dl><dt>Email</dt><dd><a href="mailto:{{ row.email }}">{{ row.email }}</a></dd><dt>Phone</dt><dd>{{ row.phone or 'Not given' }}</dd><dt>Organisation</dt><dd>{{ row.organisation or 'Not given' }}</dd><dt>Email alert</dt><dd>{{ ui.badge(row.email_status) }}</dd></dl>
+    {% if current_user.can('crm.manage') %}<form method="post" action="{{ url_for('crm.from_enquiry', enquiry_id=row.id) }}" class="stack">{{ ui.csrf() }}<button class="btn ghost">Add to CRM</button></form>{% endif %}
+    {% if current_user.can('enquiries.manage') %}
+    <form method="post" class="stack">{{ ui.csrf() }}
+      <label>Status<select name="status">{% for v, l in statuses.items() %}<option value="{{ v }}" {{ 'selected' if row.status == v }}>{{ l }}</option>{% endfor %}</select></label>
+      <button class="btn">Save status</button>
+    </form>
+    <form method="post" action="{{ url_for('dashboard.delete_enquiry', enquiry_id=row.id) }}">{{ ui.csrf() }}<button class="btn ghost small" data-confirm="Delete this enquiry permanently?">Delete enquiry</button></form>{% endif %}
+  </div>
+</section>
+{% endblock %}

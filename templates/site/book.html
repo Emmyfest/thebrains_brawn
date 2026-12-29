@@ -1,0 +1,6 @@
+{% extends "site/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Book a consultation{% endblock %}
+{% block content %}{% call ui.heading('Book a consultation', 'Choose the service you need.') %}{% endcall %}
+<div class="tiles">{% for s in services %}<a class="tile" href="{{ url_for('booking.book_service', service_id=s.id) }}"><div><small>{{ s.minutes }} minutes</small><h2>{{ s.name }}</h2><p>{{ s.description }}</p></div></a>{% endfor %}</div>
+{% if not services %}<section class="card">{{ ui.empty('Online booking is not open yet', 'Please use the enquiry form on our home page.') }}</section>{% endif %}
+{% endblock %}

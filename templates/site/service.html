@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}
+<h1>{{ item.title }}</h1><p class="lead">{{ item.text }}</p>
+<section class="two"><div class="card"><h2>Problems we are asked about</h2><ul class="bullets">{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>
+<div class="card"><h2>What we work on</h2><ul class="bullets">{% for p in item.points %}<li>{{ p }}</li>{% endfor %}</ul></div></section>
+<p class="actions"><a class="btn" href="{{ url_for('pages.diagnosis') }}">Describe your problem</a><a class="btn ghost" href="{{ url_for('booking.book') }}">Book a consultation</a></p>
+{% endblock %}

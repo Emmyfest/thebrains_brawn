@@ -1,0 +1,27 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}My profile{% endblock %}{% block crumbs %}<li>My profile</li>{% endblock %}
+{% block content %}
+<p><a class="btn ghost" href="{{ url_for('security.setup') }}">Two-step sign-in: {{ 'on' if current_user.totp_enabled else 'set up' }}</a></p>
+{% call ui.heading('My profile', current_user.email) %}{% endcall %}
+<section class="card narrow photo-card" id="photo"><h2>Your photo</h2>
+  {{ ui.portrait(current_user) }}
+  <form method="post" action="{{ url_for('dashboard.upload_photo') }}" enctype="multipart/form-data" class="stack">{{ ui.csrf() }}
+    <label>Choose a picture (JPG, PNG or WebP, up to 5 MB)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
+    <button class="btn">Save photo</button></form>
+  {% if current_user.photo %}<form method="post" action="{{ url_for('dashboard.remove_photo') }}">{{ ui.csrf() }}<button class="btn ghost">Remove photo</button></form>{% endif %}
+  <small>Shown on your dashboard and at the top of your pages.</small>
+</section>
+<section class="two">
+  <div class="card"><h2>Details</h2><form method="post" class="stack">{{ ui.csrf() }}
+    <label>Full name<input name="full_name" value="{{ current_user.full_name }}" required maxlength="160" autocomplete="name"></label>
+    <label>Phone<input name="phone" value="{{ current_user.phone }}" maxlength="50" autocomplete="tel"></label>
+    <button class="btn">Save profile</button></form></div>
+  <div class="card"><h2>Change password</h2><form method="post" action="{{ url_for('dashboard.change_password') }}" class="stack">{{ ui.csrf() }}
+    <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+    <label>New password (10 characters or more)<input type="password" name="password" required minlength="10" maxlength="128" autocomplete="new-password"></label>
+    <label>Repeat new password<input type="password" name="confirm" required autocomplete="new-password"></label>
+    <button class="btn">Change password</button></form></div>
+</section>
+<section class="card narrow"><h2>Notifications</h2><form method="post" action="{{ url_for('dashboard.notification_settings') }}" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<fieldset><legend>Tell me about</legend>{% for k, v in categories.items() %}<label class="check"><input type="checkbox" name="categories" value="{{ k }}" {{ 'checked' if k not in current_user.muted.split(',') }}> {{ v }}</label>{% endfor %}</fieldset><button class="btn">Save</button></form></section>
+{% endblock %}

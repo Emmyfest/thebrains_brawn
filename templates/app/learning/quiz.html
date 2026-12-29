@@ -1,0 +1,14 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ quiz.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('learning.study', enrolment_id=row.id) }}">{{ row.course.title }}</a></li><li>{{ quiz.title }}</li>{% endblock %}
+{% block content %}{% call ui.heading(quiz.title, 'Pass mark ' ~ quiz.pass_mark ~ '%' ~ (' · ' ~ quiz.minutes ~ ' minute limit' if quiz.minutes else '')) %}{% endcall %}
+<section class="card narrow">
+{% if attempt %}<form method="post" class="stack">{{ ui.csrf() }}<input type="hidden" name="action" value="submit">
+{% if quiz.minutes %}<p class="alert warn">Started {{ attempt.started_at|when('%H:%M') }}. Submit within {{ quiz.minutes }} minutes.</p>{% endif %}
+{% for q in quiz.questions %}<fieldset><legend>{{ loop.index }}. {{ q.prompt }}</legend>{% if q.kind == 'short' %}<input name="q{{ q.id }}" maxlength="500" aria-label="Your answer">{% else %}{% for c in q.choices %}<label class="check"><input type="radio" name="q{{ q.id }}" value="{{ c }}"> {{ c }}</label>{% endfor %}{% endif %}</fieldset>{% endfor %}
+<button class="btn">Submit answers</button></form>
+{% elif row.status == 'active' and left > 0 %}<form method="post">{{ ui.csrf() }}<input type="hidden" name="action" value="start"><p>You have {{ left }} attempt(s) left.</p><button class="btn">Start attempt</button></form>
+{% else %}<p>No attempts remaining.</p>{% endif %}
+</section>
+{% if past %}<section class="card narrow"><h2>Your results</h2><ul class="feed">{% for a in past %}<li>Attempt {{ a.number }}: {{ a.percent ~ '%' if a.percent is not none else 'awaiting marking' }}<small>{{ a.submitted_at|when }}{{ ' · ' ~ a.feedback if a.feedback }}</small></li>{% endfor %}</ul></section>{% endif %}
+{% if reveal %}<section class="card narrow"><h2>Correct answers</h2><ul class="feed">{% for q in quiz.questions %}<li>{{ q.prompt }}<small>{{ q.answer.replace('|', ' or ') }}</small></li>{% endfor %}</ul></section>{% endif %}
+{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}System{% endblock %}{% block crumbs %}<li>System</li>{% endblock %}
+{% block content %}
+{% call ui.heading('System health', 'Configuration status. Secret values are never shown.') %}{% endcall %}
+<section class="card"><div class="table"><table><tbody>{% for name, ok, detail in checks %}<tr><th>{{ name }}</th><td>{{ ui.badge('sent' if ok else 'new', 'OK' if ok else 'Check') }}</td><td>{{ detail }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

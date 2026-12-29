@@ -1,0 +1,10 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ lesson.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('learning.study', enrolment_id=row.id) }}">{{ row.course.title }}</a></li><li>{{ lesson.title }}</li>{% endblock %}
+{% block content %}{% call ui.heading(lesson.title, lesson.module.title) %}{% if done %}{{ ui.badge('done', 'Completed') }}{% endif %}{% endcall %}
+<section class="card">
+{% if video %}<iframe class="video" src="{{ video }}" title="Video: {{ lesson.title }}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>{% endif %}
+<p class="message">{{ lesson.body }}</p>
+{% if lesson.materials %}<h2>Materials</h2><ul class="feed">{% for m in lesson.materials %}<li><a href="{{ url_for('learning.material', enrolment_id=row.id, material_id=m.id) }}">{{ m.file.original_name }}</a></li>{% endfor %}</ul>{% endif %}
+<div class="actions">{% if previous %}<a class="btn ghost" href="{{ url_for('learning.lesson', enrolment_id=row.id, lesson_id=previous.id) }}">Previous</a>{% endif %}
+<form method="post">{{ ui.csrf() }}<button class="btn">{{ 'Next lesson' if done and following else ('Back to course' if done else 'Mark as complete') }}</button></form></div></section>
+{% endblock %}

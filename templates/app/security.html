@@ -1,0 +1,11 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Two-step sign-in{% endblock %}{% block crumbs %}<li><a href="{{ url_for('dashboard.profile') }}">My profile</a></li><li>Two-step sign-in</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Two-step sign-in', 'A code from your phone is needed as well as your password.') %}{% endcall %}
+<section class="card narrow">
+{% if codes %}<h2>It is on. Save these recovery codes now</h2><p>Each works once if you lose your phone. They are not shown again.</p><p>{% for c in codes %}<code>{{ c }}</code> {% endfor %}</p>
+{% elif current_user.totp_enabled %}<h2>Two-step sign-in is on</h2>{% if not required %}<form method="post" class="stack">{{ ui.csrf() }}<label>Current password<input type="password" name="password" required autocomplete="current-password"></label><button class="btn ghost" name="action" value="disable">Turn off</button></form>{% else %}<p>Your role requires it, so it stays on.</p>{% endif %}
+{% else %}<h2>Set it up</h2><p>1. Scan this with Google Authenticator, Microsoft Authenticator or a similar app.</p><div class="qr">{{ qr|safe }}</div><p>Or type this key: <code>{{ secret }}</code></p><p>2. Enter the 6-digit code the app shows.</p>
+<form method="post" class="stack">{{ ui.csrf() }}<label>Code<input name="code" required inputmode="numeric" autocomplete="one-time-code" maxlength="8"></label><button class="btn" name="action" value="enable">Turn on</button></form>{% endif %}
+</section>
+{% endblock %}

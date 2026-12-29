@@ -1,0 +1,9 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Personal data tools{% endblock %}{% block crumbs %}<li>Personal data tools</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Personal data tools', 'Find, export or erase what is held about one email address.') %}{% endcall %}
+<form class="filters" method="get"><input type="search" name="email" value="{{ address }}" placeholder="person@example.com" aria-label="Email address"><button class="btn">Find</button></form>
+{% if found %}<section class="card narrow"><h2>Records found</h2><dl>{% for name, rows in found.items() %}<dt>{{ name|capitalize }}</dt><dd>{{ rows|length }}</dd>{% endfor %}</dl>
+<form method="post" class="stack">{{ ui.csrf() }}<input type="hidden" name="email" value="{{ address }}"><button class="btn ghost" name="action" value="export">Export as a file</button>
+<label>To erase, type the email address again<input name="confirm" autocomplete="off"></label><button class="btn" name="action" value="erase" data-confirm="Erase this person's data? This cannot be undone.">Erase</button></form></section>{% endif %}
+{% endblock %}

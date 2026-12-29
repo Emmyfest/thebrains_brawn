@@ -1,0 +1,7 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Grade quiz{% endblock %}{% block crumbs %}<li><a href="{{ url_for('academy.home') }}">Academy</a></li><li>Grade quiz</li>{% endblock %}
+{% block content %}{% call ui.heading(attempt.quiz.title, attempt.enrolment.user.full_name) %}{% endcall %}
+<section class="card narrow"><form method="post" class="stack">{{ ui.csrf() }}
+{% for q in pending %}<div><strong>{{ q.prompt }}</strong><p class="message">{{ attempt.answers.get(q.id|string, '') }}</p><small>Expected: {{ q.answer }}</small>{{ ui.input('points_' ~ q.id, 'Points (max ' ~ q.points ~ ')', '', 'number', required=True, extra='min="0" max="' ~ q.points ~ '"') }}</div>{% endfor %}
+{% if pending %}{{ ui.area('feedback', 'Feedback') }}<button class="btn">Save marks</button>{% else %}{{ ui.empty('Already graded', 'Score: ' ~ attempt.percent ~ '%') }}{% endif %}</form></section>
+{% endblock %}

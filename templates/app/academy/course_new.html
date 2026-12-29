@@ -1,0 +1,5 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}New course{% endblock %}{% block crumbs %}<li><a href="{{ url_for('academy.home') }}">Academy</a></li><li>New course</li>{% endblock %}
+{% block content %}{% call ui.heading('New course', 'Save the basics first, then add lessons.') %}{% endcall %}
+<section class="card narrow"><form method="post" enctype="multipart/form-data" class="stack">{{ ui.csrf() }}{% include "app/academy/_course_fields.html" %}<button class="btn">Create course</button></form></section>
+{% endblock %}

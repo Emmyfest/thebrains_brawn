@@ -1,0 +1,4 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}New project{% endblock %}{% block crumbs %}<li><a href="{{ url_for('projects.home') }}">Projects</a></li><li>New</li>{% endblock %}
+{% block content %}{% call ui.heading('New project') %}{% endcall %}
+<section class="card narrow"><form method="post" class="stack">{{ ui.csrf() }}{% include "app/projects/_fields.html" %}<button class="btn">Create project</button></form></section>{% endblock %}

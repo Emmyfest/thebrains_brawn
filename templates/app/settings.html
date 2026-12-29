@@ -1,0 +1,15 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Settings{% endblock %}{% block crumbs %}<li>Settings</li>{% endblock %}
+{% block content %}{% call ui.heading('Settings', 'Company details and platform options.') %}{% endcall %}
+<section class="two"><div class="card"><h2>General</h2><form method="post" class="stack">{{ ui.csrf() }}
+{{ ui.input('company_name', 'Company name', get('company_name'), max=300) }}{{ ui.input('company_phone', 'Phone', get('company_phone'), max=300) }}{{ ui.input('company_address', 'Address', get('company_address'), max=300) }}
+<label class="check"><input type="checkbox" name="registration_open" value="1" {{ 'checked' if open_ }}> Let visitors create learner accounts</label>
+<label class="check"><input type="checkbox" name="require_mfa" value="1" {{ 'checked' if mfa_on }}> Require two-step sign-in for administrators</label>
+{{ ui.input('whatsapp', 'WhatsApp number (country code first; empty hides the button)', get('whatsapp'), max=20) }}
+{{ ui.input('assignment_pass_mark', 'Assignment pass mark (%)', get('assignment_pass_mark'), 'number') }}<button class="btn">Save settings</button></form></div>
+<div class="col"><div class="card"><h2>Retention periods</h2><p><small>Months to keep each record type. 0 keeps it. Confirm periods with your adviser. Nothing is removed until the apply-retention command is run with --apply.</small></p>
+<form method="post" class="stack">{{ ui.csrf() }}<input type="hidden" name="action" value="retention">{% for key, rule in rules.items() %}{{ ui.input('retention_' ~ key, rule[0] ~ ' (' ~ rule[2]|lower ~ ')', get('retention_' ~ key), 'number', extra='min="0" max="600"') }}{% endfor %}<button class="btn">Save periods</button></form></div>
+<div class="card"><h2>Status</h2><dl><dt>Email</dt><dd>{{ 'Key present (delivery not confirmed)' if mail_ready else 'Not set up: messages are not sent' }}</dd><dt>Uploads</dt><dd>{{ 'On' if uploads else 'Off: no permanent storage' }}</dd></dl>
+<ul class="feed"><li><a href="{{ url_for('admin.users') }}">Users</a></li><li><a href="{{ url_for('admin.roles') }}">Roles and permissions</a></li>{% if current_user.can('courses.manage') %}<li><a href="{{ url_for('academy.home') }}">Course settings</a></li>{% endif %}{% if current_user.can('bookings.manage') %}<li><a href="{{ url_for('bookings.setup') }}">Booking settings</a></li>{% endif %}<li><a href="{{ url_for('dashboard.profile') }}">My notification settings</a></li><li><a href="{{ url_for('admin.audit_log') }}">Audit log</a></li><li><a href="{{ url_for('admin.system') }}">System health</a></li></ul></div>
+<div class="card"><h2>Organisations</h2><ul class="feed">{% for o in organisations %}<li>{{ o.name }}</li>{% else %}<li><small>None yet. Add one to link corporate learners.</small></li>{% endfor %}</ul><form method="post" class="row">{{ ui.csrf() }}<input type="hidden" name="action" value="organisation">{{ ui.input('name', 'New organisation', required=True, max=200) }}<button class="btn ghost">Add</button></form></div></div></section>
+{% endblock %}

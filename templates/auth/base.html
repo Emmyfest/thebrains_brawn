@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Brains &amp; Brawn</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body class="auth">
+  <aside><a class="logo" href="{{ url_for('public.index') }}"><strong>The Brains <em>&amp;</em> Brawn</strong><small>Consultancy Limited</small></a><p>Think Big. Start Small.</p></aside>
+  <main><div class="card">{% include "app/flash.html" %}{% block content %}{% endblock %}</div></main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{% extends "site/base.html" %}
+{% block title %}Services{% endblock %}
+{% block content %}
+<h1>Start with the problem</h1>
+<p class="lead">People and projects succeed or stall together. Tell us what is going wrong and we look at both.</p>
+<section class="two">{% for key, s in services.items() %}<div class="card"><h2>{{ s.title }}</h2><ul class="bullets">{% for p in problems.get(s.title, []) %}<li>{{ p }}</li>{% endfor %}</ul><p>{{ s.text }}</p><a class="btn ghost" href="{{ url_for('pages.service', name=key) }}">See how we help</a></div>{% endfor %}</section>
+<section class="card"><h2>Not sure where it sits?</h2><p>A short needs assessment helps us understand your situation before we talk.</p><p><a class="btn" href="{{ url_for('pages.diagnosis') }}">Start the assessment</a></p></section>
+{% endblock %}

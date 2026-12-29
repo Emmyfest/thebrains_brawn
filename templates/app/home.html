@@ -1,0 +1,81 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block content %}
+<div class="hero with-portrait">
+  <div class="hero-photo" style="background-image:url('{{ url_for('static', filename='img/slide-1.jpg') }}')"></div>
+  {{ ui.portrait(current_user) }}
+  <div class="hero-text">
+    <span class="date">{{ date_label }}</span>
+    <h1>{{ greeting }}, {{ current_user.full_name.split()[0] }}</h1>
+    <div class="actions">
+      {% if current_user.can('enquiries.view') %}<a class="btn light" href="{{ url_for('dashboard.enquiries', status='new') }}">Review enquiries</a>{% endif %}
+      {% if current_user.can('bookings.view') %}<a class="btn outline" href="{{ url_for('bookings.home', view='calendar') }}">Open calendar</a>{% endif %}
+      {% if not current_user.can('enquiries.view') %}<a class="btn light" href="{{ url_for('projects.home') }}">My projects</a>{% endif %}
+    </div>
+  </div>
+</div>
+
+{% if announcements %}<section class="card announce"><h2>Announcements</h2><ul class="feed">{% for a in announcements %}<li><strong>{{ a.title }}</strong><small>{{ a.data.body }}</small></li>{% endfor %}</ul></section>{% else %}<section></section>{% endif %}
+
+<!--{% if glance %}<section class="glance">{% for g in glance %}<a href="{{ g.link }}"><span class="tone {{ g.tone }}">{{ ui.icon(g.icon) }}</span><strong>{{ g.value }}</strong> {{ g.label }}</a>{% endfor %}</section>{% endif %}-->
+
+{% macro segmented(s) %}
+<div class="card">{{ ui.card_head(s.title, s.link) }}
+  <div class="big">{{ s.total }}</div><small>records in total</small>
+  <div class="segments" aria-hidden="true">{% for p in s.parts %}<i class="s{{ loop.index0 % 7 }}" style="flex:{{ p.value }}"></i>{% endfor %}</div>
+  <ul class="legend">{% for p in s.parts %}<li><i class="dot s{{ loop.index0 % 7 }}"></i>{{ p.label }}<b>{{ p.value }}</b></li>{% endfor %}</ul>
+</div>
+{% endmacro %}
+
+<div class="dash">
+<div class="col">
+  {% if charts %}<div class="card">
+    <div class="card-head"><div><h2>{{ charts[0].title }}</h2><small>What reached the company in the last six months</small></div><div class="big">{{ charts[0].total }}</div></div>
+    <div class="chart"><canvas id="chart-{{ charts[0].id }}" role="img" aria-label="{{ charts[0].title }}: {% for d in charts[0].datasets %}{{ d.label }} {% for l in charts[0].labels %}{{ l }} {{ d['values'][loop.index0] }}; {% endfor %}{% endfor %}"></canvas></div>
+  </div>
+  {% elif current_user.can('enquiries.view') %}<div class="card">{{ ui.empty('No enquiries yet', 'Charts appear once visitors use the website contact form.') }}</div>{% endif %}
+
+  {% if areas or pipeline %}<div class="two">{% if areas %}{{ segmented(areas) }}{% endif %}{% if pipeline %}{{ segmented(pipeline) }}{% endif %}</div>{% endif %}
+
+  {% if projects %}<div class="card">{{ ui.card_head('Project progress', url_for('projects.home')) }}
+    <div class="table"><table><thead><tr><th>Project</th><th class="hide-phone">Lead</th><th>Progress</th><th class="hide-phone">Due</th><th>Status</th></tr></thead><tbody>
+    {% for p in projects %}<tr><td><a href="{{ url_for('projects.detail', project_id=p.id) }}">{{ p.name }}</a>{% if p.organisation %}<small>{{ p.organisation.name }}</small>{% endif %}</td>
+      <td class="hide-phone">{{ p.manager.full_name if p.manager else '–' }}</td><td>{{ ui.bar(p.progress) }}</td>
+      <td class="hide-phone">{{ p.due_date.strftime('%d %b') if p.due_date else '–' }}</td><td>{{ ui.badge(p.status) }}</td></tr>{% endfor %}
+    </tbody></table></div></div>{% endif %}
+
+  <div class="two">
+    {% if current_user.can('enquiries.view') %}<div class="card">{{ ui.card_head('Latest enquiries', url_for('dashboard.enquiries')) }}
+      <ul class="people">{% for e in recent_enquiries %}<li>{{ ui.avatar(e.name) }}<span class="who-is"><a href="{{ url_for('dashboard.enquiry', enquiry_id=e.id) }}">{{ e.name }}</a><small>{{ e.area }} · {{ e.created_at|when('%d %b') }}</small></span>{{ ui.badge(e.status) }}</li>{% else %}<li><small>No enquiries yet.</small></li>{% endfor %}</ul></div>{% endif %}
+    {% if team %}<div class="card">{{ ui.card_head('Team workload', url_for('projects.home')) }}
+      <ul class="people">{% for m in team %}<li>{{ ui.avatar(m.name) }}<span class="who-is"><strong>{{ m.name }}</strong><small>{{ m.open }} open task{{ '' if m.open == 1 else 's' }}</small></span><span class="pill {{ 'rose' if m.late else 'teal' }}">{{ m.late ~ ' late' if m.late else 'On track' }}</span></li>{% endfor %}</ul></div>{% endif %}
+    {% if recent_activity %}<div class="card">{{ ui.card_head('Recent activity', url_for('admin.audit_log')) }}
+      <ul class="feed">{% for a in recent_activity %}<li><code>{{ a.action }}</code> {{ a.target }}<small>{{ a.actor.full_name if a.actor else 'Not signed in' }} · {{ a.created_at|when }}</small></li>{% endfor %}</ul></div>{% endif %}
+    <div class="card">{{ ui.card_head('Your notifications', url_for('dashboard.notifications')) }}{% if notifications %}<ul class="feed">{% for n in notifications %}<li>{{ n.title }}<small>{{ n.body }} · {{ n.created_at|when }}</small></li>{% endfor %}</ul>{% else %}{{ ui.empty('Nothing new', 'Updates about your account and work appear here.') }}{% endif %}</div>
+  </div>
+</div>
+
+<div class="col">
+  {% set s = schedule %}
+  <div class="card" id="schedule">
+    <div class="card-head"><a class="more" href="{{ url_for('dashboard.home', day=s.previous) }}#schedule" aria-label="Previous month">‹</a><h2>{{ s.chosen.strftime('%B %Y') }}</h2><a class="more" href="{{ url_for('dashboard.home', day=s.following) }}#schedule" aria-label="Next month">›</a></div>
+    <div class="month">{% for d in ['Mo','Tu','We','Th','Fr','Sa','Su'] %}<span>{{ d }}</span>{% endfor %}
+      {% for week in s.weeks %}{% for d in week %}<a href="{{ url_for('dashboard.home', day=d) }}#schedule" class="{{ 'off' if d.month != s.chosen.month }} {{ 'today' if d == s.today }} {{ 'on' if d == s.chosen }} {{ 'has' if s.events.get(d) }}" aria-label="{{ d.strftime('%d %B') }}{% if s.events.get(d) %}, {{ s.events[d]|length }} item{{ '' if s.events[d]|length == 1 else 's' }}{% endif %}">{{ d.day }}<i></i></a>{% endfor %}{% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>{{ "Today's schedule" if s.chosen == s.today else s.chosen.strftime('%A %d %B') }}</h2>
+    {% macro agenda(items, dated) %}<ul class="people">{% for e in items %}<li><span class="pill {{ e.tone }}">{{ e.day.strftime('%d %b') if dated else e.time }}</span><span class="who-is"><a href="{{ e.link }}">{{ e.title }}</a><small>{{ e.detail }}{% if dated %} · {{ e.time }}{% endif %}</small></span></li>{% endfor %}</ul>{% endmacro %}
+    {% if s.events.get(s.chosen) %}{{ agenda(s.events[s.chosen], false) }}{% else %}<small>Nothing is scheduled for this day.</small>{% endif %}
+    {% if s.coming and s.chosen == s.today %}<h3>Coming up</h3>{{ agenda(s.coming, true) }}{% endif %}
+  </div>
+
+  {% if my_tasks %}<div class="card tasks-card">
+    <div class="card-head"><h2>My tasks</h2><div class="big">{{ my_tasks.done }}/{{ my_tasks.total }}</div></div>
+    {{ ui.bar(my_tasks.percent) }}
+    <ul class="checklist">{% for t in my_tasks.rows %}<li><span class="tick {{ 'done' if t.status == 'done' }}">{% if t.status == 'done' %}{{ ui.icon('check') }}{% endif %}</span><span><a href="{{ url_for('projects.task', task_id=t.id) }}">{{ t.title }}</a><small>{{ t.project.name }}{% if t.due_date %} · due {{ t.due_date.strftime('%d %b') }}{% endif %}</small></span></li>{% endfor %}</ul>
+  </div>{% endif %}
+</div>
+</div>
+{% endblock %}
+{% block scripts %}{{ ui.chart_scripts(charts) }}{% endblock %}

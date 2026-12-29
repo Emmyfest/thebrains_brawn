@@ -1,0 +1,7 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}{{ assignment.title }}{% endblock %}{% block crumbs %}<li><a href="{{ url_for('learning.study', enrolment_id=row.id) }}">{{ row.course.title }}</a></li><li>{{ assignment.title }}</li>{% endblock %}
+{% block content %}{% call ui.heading(assignment.title, 'Due ' ~ assignment.due_date.strftime('%d %b %Y') if assignment.due_date else 'No due date') %}{% endcall %}
+<section class="card narrow"><p class="message">{{ assignment.instructions }}</p>
+{% if mine and mine.score is not none %}<div class="alert">Score: {{ mine.score }}%<br>{{ mine.feedback }}</div>{% elif mine %}<div class="alert warn">Submitted {{ mine.submitted_at|when }}. Awaiting grade.</div>{% endif %}
+{% if row.status == 'active' %}<form method="post" enctype="multipart/form-data" class="stack">{{ ui.csrf() }}{{ ui.area('body', 'Your answer', mine.body if mine else '', 10) }}{{ ui.input('file', 'Attach a file (optional)', type='file') }}<button class="btn">{{ 'Resubmit' if mine else 'Submit' }}</button></form>{% endif %}</section>
+{% endblock %}

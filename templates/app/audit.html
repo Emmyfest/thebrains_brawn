@@ -1,0 +1,12 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Audit log{% endblock %}{% block crumbs %}<li>Audit log</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Audit log', 'Sign-ins and administrative changes.') %}{% endcall %}
+<form class="filters" method="get"><input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search action or target" aria-label="Search"><button class="btn">Search</button></form>
+<section class="card">
+{% if rows %}<div class="table"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Target</th><th>Details</th><th>IP address</th></tr></thead><tbody>
+{% for a in rows %}<tr><td>{{ a.created_at|when }}</td><td>{{ a.actor.full_name if a.actor else 'Not signed in' }}</td><td><code>{{ a.action }}</code></td><td>{{ a.target }}</td><td>{{ a.details }}</td><td>{{ a.ip }}</td></tr>{% endfor %}
+</tbody></table></div>{{ ui.pager('admin.audit_log', page, pages, total) }}
+{% else %}{{ ui.empty('No entries', 'Nothing matches that search.') }}{% endif %}
+</section>
+{% endblock %}

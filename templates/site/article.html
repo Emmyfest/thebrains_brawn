@@ -1,0 +1,5 @@
+{% extends "site/base.html" %}
+{% block title %}{{ row.title }}{% endblock %}
+{% block content %}
+<article class="card narrow wide"><small>{{ row.data.kind }}</small><h1>{{ row.title }}</h1><p class="lead">{{ row.data.summary }}</p><p class="message">{{ row.data.body }}</p></article>
+{% endblock %}

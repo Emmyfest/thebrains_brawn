@@ -1,0 +1,10 @@
+{% extends "site/base.html" %}
+{% block title %}Privacy{% endblock %}
+{% block content %}
+<article class="card narrow wide prose"><h1>Privacy notice</h1><p class="alert warn">Draft wording, awaiting review by a data-protection adviser.</p>
+<h2>Who we are</h2><p>The Brains &amp; Brawn Consultancy Limited.</p>
+<h2>What we collect</h2><p>Details you type into our forms (such as name, email, phone, organisation and your message), account and course records if you register (with a profile photo if you add one), and booking details.</p>
+<h2>Why</h2><p>To answer you, deliver the service you ask for, keep the platform secure and meet legal duties.</p>
+<h2>Who sees it</h2><p>Staff who need it for their work, and the providers that host this website and send its email.</p>
+<h2>Your choices</h2><p>You can ask to see, correct, delete or receive a copy of your data, or object to its use, through the <a href="{{ url_for('pages.data_request') }}">data request form</a>. You may also complain to the Nigeria Data Protection Commission.</p></article>
+{% endblock %}

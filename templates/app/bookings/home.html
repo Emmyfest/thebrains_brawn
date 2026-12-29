@@ -1,0 +1,20 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Bookings{% endblock %}{% block crumbs %}<li>Bookings</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Bookings', 'Appointments requested through the website.') %}
+<a class="btn ghost" href="{{ url_for('bookings.home', view=None if view == 'calendar' else 'calendar') }}">{{ 'Table view' if view == 'calendar' else 'Calendar view' }}</a>
+{% if current_user.can('bookings.manage') %}<a class="btn" href="{{ url_for('bookings.setup') }}">Services and hours</a>{% endif %}{% endcall %}
+{{ ui.kpis(kpis) }}{{ ui.charts(charts) }}
+{% if view == 'calendar' %}
+<section class="card"><div class="pager"><a class="btn ghost small" href="{{ url_for('bookings.home', view='calendar', month=previous) }}">Previous</a><h2>{{ first.strftime('%B %Y') }}</h2><a class="btn ghost small" href="{{ url_for('bookings.home', view='calendar', month=following) }}">Next</a></div>
+<div class="table"><div class="calendar">{% for d in ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] %}<span class="head">{{ d }}</span>{% endfor %}
+{% for week in weeks %}{% for d in week %}<div class="{{ 'off' if d.month != first.month }}">{{ d.day }}{% for b in events.get(d, []) %}<a href="{{ url_for('bookings.detail', booking_id=b.id) }}" title="{{ b.name }}: {{ b.service.name }} ({{ b.status }})">{{ b.starts_at|when('%H:%M') }} {{ b.name }}</a>{% endfor %}</div>{% endfor %}{% endfor %}</div></div></section>
+{% else %}
+{% call ui.filters('Reference, name or email', statuses) %}<select name="service" aria-label="Service"><option value="">All services</option>{% for s in services %}<option value="{{ s.id }}" {{ 'selected' if request.args.get('service') == s.id|string }}>{{ s.name }}</option>{% endfor %}</select>
+<input type="date" name="from" value="{{ request.args.get('from', '') }}" aria-label="From date"><input type="date" name="to" value="{{ request.args.get('to', '') }}" aria-label="To date">{% endcall %}
+<section class="card">{% if rows %}<div class="table"><table><thead><tr><th>Reference</th><th>Client</th><th>Service</th><th>When</th><th>With</th><th>Status</th></tr></thead><tbody>
+{% for b in rows %}<tr><td><a href="{{ url_for('bookings.detail', booking_id=b.id) }}">{{ b.reference }}</a></td><td>{{ b.name }}<small>{{ b.email }}</small></td><td>{{ b.service.name }}</td><td>{{ b.starts_at|when }}</td><td>{{ b.consultant.full_name if b.consultant else '–' }}</td><td>{{ ui.badge(b.status) }}</td></tr>{% endfor %}
+</tbody></table></div>{{ ui.pager('bookings.home', page, pages, total) }}{% else %}{{ ui.empty('No bookings found', 'Requests from the website appear here.') }}{% endif %}</section>
+{% endif %}
+{% endblock %}
+{% block scripts %}{{ ui.chart_scripts(charts) }}{% endblock %}

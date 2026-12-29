@@ -1,0 +1,8 @@
+{% extends "app/base.html" %}{% import "app/ui.html" as ui %}
+{% block title %}Permission matrix{% endblock %}{% block crumbs %}<li>Permission matrix</li>{% endblock %}
+{% block content %}
+{% call ui.heading('Permission matrix', 'What each role can do, as currently configured. Use it for acceptance testing.') %}<a class="btn ghost" href="{{ url_for('security.matrix', format='csv') }}">Export CSV</a>{% endcall %}
+<section class="card"><div class="table"><table class="matrix"><thead><tr><th>Permission</th>{% for r in roles %}<th>{{ r.name }}</th>{% endfor %}</tr></thead><tbody>
+{% for p in permissions %}<tr><th>{{ p.label }}</th>{% for r in roles %}<td>{% if r.is_superuser or p.code in r.codes %}✓<span class="sr">Yes</span>{% endif %}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div></section>
+{% endblock %}
